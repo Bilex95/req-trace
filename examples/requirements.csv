@@ -1,0 +1,6 @@
+id,title,priority
+REQ-1,Shopper can pay with a saved card,high
+REQ-2,"Expired cards are rejected with a clear message",high
+REQ-3,Order confirmation email is sent,normal
+REQ-4,Shopper can apply one discount code,normal
+REQ-5,Refunds go back to the original card,high

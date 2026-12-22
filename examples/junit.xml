@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="checkout" tests="6" failures="1" skipped="1">
+    <testcase classname="checkout.pay" name="[REQ-1] pays with a saved Visa card" time="1.2"/>
+    <testcase classname="checkout.pay" name="[REQ-1] pays with a saved Mastercard" time="1.1"/>
+    <testcase classname="checkout.cards" name="[REQ-2] rejects a card that expired last month" time="0.8">
+      <failure message="expected error text &quot;Card expired&quot;">AssertionError</failure>
+    </testcase>
+    <testcase classname="checkout.email" name="[REQ-3] sends the confirmation email" time="0.4"/>
+    <testcase classname="checkout.refund" name="[REQ-5] refunds to the original card" time="0.2">
+      <skipped message="sandbox refund API unavailable"/>
+    </testcase>
+    <testcase classname="checkout.gift" name="[REQ-9] applies a gift card" time="0.6"/>
+  </testsuite>
+</testsuites>
