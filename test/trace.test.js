@@ -1,5 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 const { parseJUnit, parseRequirements, trace, blockers, toMarkdown } = require("../src/trace");
 
 const XML = `<testsuite>
@@ -53,4 +57,28 @@ test("report lists failing first and escapes pipes", () => {
   assert.match(md, /2 requirement\(s\): 1 passing, 0 failing, 1 untested\. 1 high priority blocker\(s\)\./);
   const body = md.split("\n").filter((l) => l.startsWith("| R-"));
   assert.deepStrictEqual(body, ["| R-1 a \\| b | high | untested | 0 |", "| R-2 ok | normal | passing | 1 |"]);
+});
+
+test("CLI combines test cases from multiple JUnit reports", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "req-trace-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const reqFile = path.join(dir, "requirements.csv");
+  const shard1 = path.join(dir, "shard1.xml");
+  const shard2 = path.join(dir, "shard2.xml");
+
+  // Each report covers a different requirement.
+  fs.writeFileSync(reqFile, "id,title,priority\nREQ-1,First,high\nREQ-2,Second,high\n");
+  fs.writeFileSync(shard1, '<testsuite><testcase name="[REQ-1] first"/></testsuite>');
+  fs.writeFileSync(shard2, '<testsuite><testcase name="[REQ-2] second"/></testsuite>');
+
+  // Run the CLI with both reports.
+  const result = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "../cli.js"), reqFile, shard1, shard2],
+    { encoding: "utf8" }
+  );
+
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.match(result.stdout, /2 requirement\(s\): 2 passing, 0 failing, 0 untested\. 0 high priority blocker\(s\)\./);
 });
