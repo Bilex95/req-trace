@@ -29,6 +29,12 @@ node --test
 
 Of the 5 sample requirements, 2 pass, 1 fails, 2 are untested (one only had a skipped test), and one test names an unknown requirement.
 
+To combine reports from multiple test shards, pass all XML report paths:
+
+```bash
+node cli.js requirements.csv shard1.xml shard2.xml
+```
+
 ## Acceptance criteria
 
 - Self closing and full `<testcase>` elements are both read, with XML entities decoded.
